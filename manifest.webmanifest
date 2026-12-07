@@ -1,0 +1,18 @@
+{
+  "name": "知补 AI 学习笔记",
+  "short_name": "知补",
+  "description": "本地优先的 AI 学习笔记，支持文字、图片、Word、PDF 与学习资料链接。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1e9",
+  "theme_color": "#1f332d",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
