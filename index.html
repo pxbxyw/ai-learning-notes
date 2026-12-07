@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="知补 AI 笔记：支持 Word、PDF、文字、图片和学习链接的本地优先人工智能学习笔记应用。"
+    />
+    <meta name="theme-color" content="#f4f1e9" />
+    <title>知补 AI 笔记</title>
+    <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="mobile-scrim" id="mobile-scrim" hidden></div>
+
+      <aside class="sidebar" id="sidebar" aria-label="主导航">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" role="img">
+              <path d="M11 10.5h12.5a5.5 5.5 0 0 1 5.5 5.5v13.5H16.5A5.5 5.5 0 0 1 11 24V10.5Z" />
+              <path d="M16 16h8M16 20h6M16 24h9" />
+              <path class="brand-spark" d="m30.5 8 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" />
+            </svg>
+          </span>
+          <span>
+            <strong>知补</strong>
+            <small>AI 学习笔记</small>
+          </span>
+        </div>
+
+        <button class="button button-primary sidebar-create" id="sidebar-create" type="button">
+          <span data-icon="plus" aria-hidden="true"></span>
+          新建笔记
+        </button>
+
+        <nav class="nav-block" aria-label="笔记筛选">
+          <p class="nav-label">笔记库</p>
+          <button class="nav-item is-active" type="button" data-filter="all">
+            <span data-icon="notebook" aria-hidden="true"></span>
+            <span>全部笔记</span>
+            <span class="nav-count" id="all-count">0</span>
+          </button>
+          <button class="nav-item" type="button" data-filter="favorite">
+            <span data-icon="star" aria-hidden="true"></span>
+            <span>重点收藏</span>
+            <span class="nav-count" id="favorite-count">0</span>
+          </button>
+          <button class="nav-item" type="button" data-filter="recent">
+            <span data-icon="clock" aria-hidden="true"></span>
+            <span>最近更新</span>
+          </button>
+        </nav>
+
+        <nav class="nav-block categories-nav" aria-label="学科分类">
+          <p class="nav-label">
+            <span>学习领域</span>
+            <button class="icon-button tiny" id="open-settings" type="button" aria-label="打开设置" title="设置">
+              <span data-icon="settings" aria-hidden="true"></span>
+            </button>
+          </p>
+          <div id="category-list"></div>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="local-note">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div>
+              <strong>本地优先</strong>
+              <span>笔记仅保存在这台设备</span>
+            </div>
+          </div>
+          <button class="text-button" id="export-data" type="button">
+            <span data-icon="download" aria-hidden="true"></span>
+            导出学习数据
+          </button>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="icon-button mobile-menu" id="mobile-menu" type="button" aria-label="打开导航">
+              <span data-icon="menu" aria-hidden="true"></span>
+            </button>
+            <div>
+              <p class="eyebrow" id="today-label">学习工作台</p>
+              <h1 id="page-title">我的 AI 学习笔记</h1>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <label class="search-field" for="search-input">
+              <span data-icon="search" aria-hidden="true"></span>
+              <input
+                id="search-input"
+                type="search"
+                autocomplete="off"
+                placeholder="搜索标题、正文、标签…"
+              />
+              <kbd>Ctrl K</kbd>
+            </label>
+            <button class="icon-button" id="theme-toggle" type="button" aria-label="切换深色模式">
+              <span data-icon="moon" aria-hidden="true"></span>
+            </button>
+            <button class="icon-button settings-desktop" id="settings-desktop" type="button" aria-label="设置">
+              <span data-icon="settings" aria-hidden="true"></span>
+            </button>
+            <button class="button button-primary top-create" id="top-create" type="button">
+              <span data-icon="plus" aria-hidden="true"></span>
+              <span>新建笔记</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <section class="welcome-panel" aria-labelledby="welcome-title">
+            <div class="welcome-copy">
+              <span class="welcome-kicker">
+                <span data-icon="sparkles" aria-hidden="true"></span>
+                知识不是收藏，是被重新组织过的理解
+              </span>
+              <h2 id="welcome-title">今天，继续把灵感<br />变成自己的能力。</h2>
+              <p>导入资料、补充思考，再让 AI 帮你发现知识之间的连接。</p>
+              <button class="button button-dark" id="welcome-create" type="button">
+                开始一篇新笔记
+                <span data-icon="arrow-right" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="welcome-visual" aria-hidden="true">
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+              <div class="knowledge-card card-a">
+                <span data-icon="sparkles"></span>
+                <strong>AI 补充</strong>
+                <small>让理解更进一步</small>
+              </div>
+              <div class="knowledge-card card-b">
+                <span data-icon="paperclip"></span>
+                <strong>资料归档</strong>
+                <small>Word · PDF · 图片</small>
+              </div>
+              <div class="knowledge-core">
+                <span data-icon="brain"></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="overview-row" aria-label="学习数据概览">
+            <article class="metric-card">
+              <span class="metric-icon coral" data-icon="notebook" aria-hidden="true"></span>
+              <div>
+                <strong id="stat-notes">0</strong>
+                <span>篇学习笔记</span>
+              </div>
+            </article>
+            <article class="metric-card">
+              <span class="metric-icon green" data-icon="paperclip" aria-hidden="true"></span>
+              <div>
+                <strong id="stat-files">0</strong>
+                <span>份学习资料</span>
+              </div>
+            </article>
+            <article class="metric-card">
+              <span class="metric-icon blue" data-icon="link" aria-hidden="true"></span>
+              <div>
+                <strong id="stat-links">0</strong>
+                <span>个延伸链接</span>
+              </div>
+            </article>
+            <article class="metric-card metric-ai">
+              <span class="metric-icon violet" data-icon="sparkles" aria-hidden="true"></span>
+              <div>
+                <strong id="stat-ai">0</strong>
+                <span>条 AI 补充</span>
+              </div>
+            </article>
+          </section>
+
+          <section class="notes-section" aria-labelledby="notes-heading">
+            <div class="section-heading-row">
+              <div>
+                <p class="section-kicker">NOTE LIBRARY</p>
+                <h2 id="notes-heading">最近笔记</h2>
+              </div>
+              <div class="view-controls">
+                <label class="compact-select">
+                  <span class="sr-only">排序方式</span>
+                  <select id="sort-select">
+                    <option value="updated">最近更新</option>
+                    <option value="created">创建时间</option>
+                    <option value="title">标题排序</option>
+                  </select>
+                </label>
+                <div class="view-switch" role="group" aria-label="显示方式">
+                  <button class="is-active" id="grid-view" type="button" aria-label="网格视图">
+                    <span data-icon="grid" aria-hidden="true"></span>
+                  </button>
+                  <button id="list-view" type="button" aria-label="列表视图">
+                    <span data-icon="list" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="active-filters" id="active-filters" hidden></div>
+            <div class="notes-grid" id="notes-grid"></div>
+            <div class="empty-state" id="empty-state" hidden>
+              <span class="empty-illustration" data-icon="search" aria-hidden="true"></span>
+              <h3>没有找到匹配的笔记</h3>
+              <p>换个关键词，或创建一篇新的学习笔记。</p>
+              <button class="button button-secondary" id="empty-create" type="button">新建笔记</button>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="modal-root"></div>
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <noscript>
+      <div class="noscript-message">请启用 JavaScript 后使用知补 AI 笔记。</div>
+    </noscript>
+
+    <script src="./js/db.js" defer></script>
+    <script src="./js/app.js" defer></script>
+  </body>
+</html>
