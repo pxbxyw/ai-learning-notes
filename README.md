@@ -4,6 +4,20 @@
 
 ![知补 AI 学习笔记界面](./docs/preview.png)
 
+## 课程笔记内容
+
+示例笔记已整理为《人工智能应用》课程的七章学习笔记，全部内容都存放在 `js/app.js` 的 `createSeedNotes()` 中，可直接修改正文：
+
+1. **认识 AI**：上下文、token、典型模型选型、预训练 / 微调 / 强化学习三段式训练
+2. **深度研究 vs 普通对话**：Agent 内部流程、选型判断、提示词写法、结果验收
+3. **Codex 接入 DeepSeek API**：`config.toml` / `models.json` 配置、验证方式、成本与踩坑
+4. **为什么在 Codex 里建项目**：项目结构、`AGENTS.md`、与「每次开新对话」的差别
+5. **GitHub 入门与作业提交**：课程提交站的 Markdown + PR 规则、front matter 字段、常见错误
+6. **部署到 GitHub Pages**：网页上传与 git 两条路径、Actions 配置、404 排查
+7. **Skill 能力包**：目录结构、`SKILL.md` 写法、安装位置、用与不用的差别
+
+> 修改 `createSeedNotes()` 后，请同步把 `SEED_VERSION` 加一，浏览器里旧的示例笔记会被替换，自己写的笔记不受影响。
+
 ## 功能
 
 - 新建、编辑、搜索、筛选和收藏学习笔记

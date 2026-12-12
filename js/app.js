@@ -99,6 +99,10 @@
     temperature: 0.5,
   };
 
+  // 课程版笔记的版本号。改动 createSeedNotes() 后把它加一，
+  // 旧的示例笔记会被新版本替换，用户自己创建的笔记不受影响。
+  const SEED_VERSION = 2;
+
   const state = {
     notes: [],
     attachments: [],
@@ -410,74 +414,78 @@
     return [
       {
         id: uid("seed"),
-        title: "Transformer：注意力机制的直观理解",
+        title: "一、认识 AI：上下文、模型与训练",
         subject: "AI 基础",
-        tags: ["Transformer", "注意力机制", "大模型"],
-        body:
-          "一句话理解：注意力机制让每个词都能根据上下文，动态决定“应该关注谁”。\n\n核心过程\n1. Query：我现在想找什么信息？\n2. Key：其他词分别能提供什么线索？\n3. Value：真正被取用的信息内容。\n\nQ 与 K 做相似度计算，得到注意力权重，再用权重对 V 加权求和。多头注意力相当于让模型同时从多个角度观察同一段文本。\n\n我的理解：这不是简单的关键词匹配，而是一种“按当前任务重新组织上下文”的方式。位置编码则补上了词序信息。",
-        displayMode: "zh",
-        translation: {
-          title: "Transformer: An Intuitive View of Attention",
-          paragraphs: [
-            {
-              source: "一句话理解：注意力机制让每个词都能根据上下文，动态决定“应该关注谁”。",
-              target:
-                "In one sentence: attention lets every token use its context to decide dynamically which other tokens it should focus on.",
-            },
-            {
-              source:
-                "核心过程\n1. Query：我现在想找什么信息？\n2. Key：其他词分别能提供什么线索？\n3. Value：真正被取用的信息内容。",
-              target:
-                "Core process\n1. Query: What information am I looking for?\n2. Key: What clues can the other tokens provide?\n3. Value: The information that is actually retrieved and used.",
-            },
-            {
-              source:
-                "Q 与 K 做相似度计算，得到注意力权重，再用权重对 V 加权求和。多头注意力相当于让模型同时从多个角度观察同一段文本。",
-              target:
-                "Queries and keys are compared to produce attention weights. Those weights are then used to take a weighted sum of the values. Multi-head attention lets the model examine the same text from several perspectives at once.",
-            },
-            {
-              source:
-                "我的理解：这不是简单的关键词匹配，而是一种“按当前任务重新组织上下文”的方式。位置编码则补上了词序信息。",
-              target:
-                "My take: this is not simple keyword matching, but a way of reorganizing context around the current task. Positional encoding adds the missing information about word order.",
-            },
-          ],
-          keyTerms: [
-            {
-              en: "attention weight",
-              zh: "注意力权重",
-              explanation: "A score showing how much one token should focus on another.",
-            },
-            {
-              en: "weighted sum",
-              zh: "加权求和",
-              explanation: "Combining values according to their importance scores.",
-            },
-            {
-              en: "positional encoding",
-              zh: "位置编码",
-              explanation: "Information that helps a model understand sequence order.",
-            },
-          ],
-          studyTip:
-            "Try explaining the roles of Query, Key, and Value without looking at the note. Then compare your explanation with the bilingual version.",
-          createdAt: hoursAgo(16),
-        },
+        tags: ["大模型", "上下文", "训练过程", "模型选型"],
+        body: `一、AI 到底是什么
+
+大语言模型本质上是一个「下一个 token 预测器」：给它一段文字，它输出下一个 token 的概率分布，采样出一个词，再把这个词接回输入，循环下去。所谓「思考」，是这套预测在超大规模参数和数据上涌现出来的能力。
+
+· 参数（weights）：训练时学到的数值，决定它「怎么接话」。
+· token：模型处理的最小单位，中文大约 1 个字 ≈ 0.6~1.5 个 token。
+· 推理（inference）：每次回答都重新算一遍，模型本身不会因为你聊天而改变。
+
+二、上下文（Context）才是 AI 的工作记忆
+
+上下文窗口 = 模型一次能「看见」的 token 总量，包括：系统提示、历史对话、你贴的资料、工具返回结果、它自己刚写的字。现在主流模型从 128K 到 1M token 不等。
+
+三个必须记住的结论：
+1. 上下文有限，而且会互相挤占。资料塞太多，开头的指令会被稀释，长对话容易「忘事」。
+2. 不是越长越好。中间位置的信息最容易被忽略（lost in the middle），关键要求要放在开头或结尾，并重复一次。
+3. 上下文就是成本。按 token 计费，长文档反复上传很贵，只有命中缓存的部分才便宜。
+
+所以有了「上下文工程」：只给必要信息；把结论写进文件而不是留在聊天记录里；用清单、表格、JSON 这类结构化格式；长任务拆步骤；一段工作结束让 AI 输出摘要，再开新会话。
+
+三、典型模型怎么选
+
+不要死记版本号（迭代太快），按五个维度看：能力、价格、上下文、是否开源、数据合规。
+
+· OpenAI GPT 系列：综合能力和工具调用生态最成熟，适合通用 Agent、写代码、结构化输出。
+· Anthropic Claude 系列：Opus / Sonnet / Haiku 三档，长文写作和代码理解很稳，Haiku 便宜快，Opus 最强也最贵。
+· Google Gemini 系列：原生多模态、超长上下文，适合整本 PDF、视频、超大仓库。
+· DeepSeek 系列（deepseek-flash / deepseek-v4-pro）：1M 上下文、价格低一个数量级、中文强、同时兼容 OpenAI 与 Anthropic 两种接口，适合国内批量调用和自建 Agent。
+· 开源可私有化：Qwen（通义千问）、Kimi、GLM、Llama 等，可本地部署，数据不出内网。
+
+选型口诀：先问「任务要多聪明」，再问「一天跑多少次」，最后问「数据能不能出内网」。
+
+四、AI 是怎么训练出来的（三段式）
+
+1. 预训练（Pre-training）
+把网页、书籍、论文、代码等万亿级 token 喂进去，做自监督的「预测下一个词」。这一步烧掉绝大部分算力，产出基座模型。规模越大效果越好（缩放定律 Scaling Law），于是出现千亿、万亿参数，以及 MoE（混合专家：总参数很大，每次只激活其中一部分，省算力）。
+
+2. 监督微调（SFT）
+用「问题—标准答案」的指令数据，教它听懂指令、按格式回答，从「会接话」变成「会干活」。
+
+3. 对齐与强化（RLHF / DPO / RLVR）
+让人给回答排序（RLHF），或用可验证的奖励做强化学习（数学题对不对、代码测试过不过，即 RLVR），训练出会一步步推理的「思考模式」。
+
+近两年新增两个关键点：
+· 推理时计算（test-time compute）：回答前先「想」几百到几千 token，用时间换质量。这就是产品里「思考模式 / 推理强度」滑块的来源。
+· 后训练工程：蒸馏（大模型教小模型）、量化（fp16 → int8/int4）、剪枝，让小模型又便宜又能打。
+
+五、必须知道的局限
+
+· 幻觉：模型优化的是「像不像真的」，不是「是不是真的」。事实性结论必须回原文核对。
+· 知识截止：训练数据有截止时间，新信息只能靠联网检索或你提供的资料。
+· 不会自动记住：默认每次对话独立，跨对话的「记忆」要靠文件（AGENTS.md、知识库、本笔记）。
+· 不懂你的私有语境：你脑子里的背景不写进上下文，它就真的不知道。
+
+一句话总结：把 AI 当成「读过很多书、但没见过你的项目、也不会主动核实」的实习生——你给多少上下文，它就有多少水平。`,
         favorite: true,
         supplements: [
           {
             id: uid("sup"),
             type: "manual",
-            content: "类比：像在一场多人讨论里，根据当前问题决定听谁的发言，而不是平均听取每个人的意见。",
-            createdAt: hoursAgo(20),
+            content:
+              "我的类比：上下文像一张桌子，资料是摊在桌上的纸。桌子就那么大，摊得越多每张纸越看不清；想看得清，就得把结论抄到一张新纸上，然后把旧纸收走（写摘要、开新会话）。",
+            createdAt: hoursAgo(9),
           },
           {
             id: uid("sup"),
             type: "ai",
             content:
-              "可以继续思考的三个问题：\n1. 为什么需要除以 √dₖ？\n2. 自注意力和交叉注意力分别解决什么问题？\n3. 注意力权重很高，是否一定意味着解释性很强？\n\n建议实验：用同一句话改变词序，观察注意力分布与模型输出的变化。",
-            createdAt: hoursAgo(18),
+              "可以继续追问的三个问题：\n1. 为什么同样是 1M 上下文，有的模型长文本表现明显更差？（提示：注意力稀释、训练时的长度分布）\n2. MoE 的「总参数」和「激活参数」分别影响什么？（显存占用 vs 单次算力）\n3. RLVR 只适合有标准答案的任务，那写作类能力靠什么提升？",
+            createdAt: hoursAgo(8),
           },
         ],
         resources: [
@@ -485,87 +493,651 @@
             id: uid("res"),
             title: "Attention Is All You Need",
             url: "https://arxiv.org/abs/1706.03762",
-            description: "Transformer 原始论文",
+            description: "Transformer 原始论文，注意力机制起点",
           },
           {
             id: uid("res"),
-            title: "The Illustrated Transformer",
-            url: "https://jalammar.github.io/illustrated-transformer/",
-            description: "可视化入门教程",
+            title: "DeepSeek 开放平台文档",
+            url: "https://api-docs.deepseek.com/zh-cn/",
+            description: "模型能力、上下文长度与计费口径的官方说明",
+          },
+          {
+            id: uid("res"),
+            title: "Hugging Face Learn",
+            url: "https://huggingface.co/learn",
+            description: "从原理到微调的开放课程",
           },
         ],
-        createdAt: hoursAgo(52),
-        updatedAt: hoursAgo(2),
+        createdAt: hoursAgo(30),
+        updatedAt: hoursAgo(1),
         isSeed: true,
       },
       {
         id: uid("seed"),
-        title: "RAG 应用设计检查清单",
-        subject: "AI 应用",
-        tags: ["RAG", "知识库", "产品设计"],
-        body:
-          "RAG = Retrieval-Augmented Generation，先检索相关资料，再让模型基于资料回答。\n\n设计时先问清楚：\n• 用户真正的问题是什么？\n• 哪类知识必须实时、准确、可追溯？\n• 文档切分后是否仍能保留完整语义？\n• 召回失败时，系统如何优雅地承认不知道？\n\n评估不能只看“回答像不像”，还要看检索命中率、引用准确率、答案忠实度和端到端延迟。\n\n一个可靠原则：先解决可检索、可验证，再追求更华丽的生成效果。",
+        title: "二、深度研究 vs 普通对话：什么时候该用哪个",
+        subject: "AI 使用",
+        tags: ["Deep Research", "检索", "提示词", "信息核实"],
+        body: `一、先分清两种模式
+
+普通对话：一问一答，模型靠参数里的旧知识＋你贴的资料回答，几秒出结果。
+深度研究（Deep Research）：一个会自己跑几十步的 Agent，把「查资料—读资料—写报告」整条链路包下来，通常 3~30 分钟，产出带引用的长文。
+
+二、深度研究内部在做什么
+
+1. 澄清与规划：把大问题拆成 5~10 个子问题，列出检索计划。
+2. 多轮检索：不只搜一次，边读边改关键词，换语言、换来源继续找。
+3. 打开原文：抓取网页、PDF 正文，而不是只看搜索摘要。
+4. 交叉验证：同一事实尽量找两个独立来源，冲突时标注分歧。
+5. 归纳写作：按大纲成文，逐段挂引用编号。
+6. 自检：复查引用是否真的支持结论，删掉没出处的句子。
+
+它烧的是 token 和时间：一次深度研究，消耗可能相当于几百次普通提问。所以「什么时候不用它」和「什么时候用」同样重要。
+
+三、怎么选
+
+· 想理解概念、改写、翻译、写一段代码 → 普通对话。
+· 要给结论找依据、要覆盖多方观点、要做行业或文献综述、要交一份带引用的报告 → 深度研究。
+· 一句话就能查到的确定事实 → 普通对话加一次搜索，别用大炮打蚊子。
+· 时效性极强的内容（今天的行情、本周的政策）→ 可以用深度研究，但必须要求它标注「检索日期」，否则你无法判断信息新旧。
+· 需要反复打磨的判断（选题、方案取舍）→ 普通对话更合适，因为你要的是来回讨论，不是一次性长文。
+
+四、提示词怎么写（决定成败的大头）
+
+一份好的深度研究提示词包含六件事：
+1. 角色与目的：这份报告给谁看、用来干什么。
+2. 范围与边界：时间区间、地域、行业，必须包含什么、必须排除什么。
+3. 关键子问题：把你真正关心的 3~5 个问题直接列出来。
+4. 来源要求：优先官方文档、论文、监管文件，禁止只用自媒体。
+5. 输出格式：章节大纲、字数、是否要对比表、引用怎么标。
+6. 诚实条款：找不到就写「未找到可靠来源」，不许编造，不许把推测写成事实。
+
+范例骨架：
+「请围绕 ______ 做一份深度研究，面向 ______ 读者。时间范围 ______，地区 ______。请回答：①______ ②______ ③______。优先引用官方与论文，每个结论后标注来源链接与发布日期。输出 1500~2500 字，含一张对比表。找不到证据的地方明确标注，不要编造。」
+
+五、怎么验收（最多人漏掉的一步）
+
+· 抽查 3 条引用：点开链接，看原文是否真的支持那句话。
+· 区分三级信息：事实（有来源）／推断（模型归纳）／建议（价值判断），别混着读。
+· 看时间戳：报告里的数字是哪一年的。
+· 找反例：让它「给出反对这个结论的三个证据」。
+· 记住：深度研究提升的是覆盖面和效率，不是事实正确率。最终判断仍然在你。
+
+六、这门课怎么用
+
+week-01 的深度研究作业，本质是练三件事：提一个好问题、验证一堆来源、写出自己的判断。
+
+报告结构建议：
+问题背景 → 研究方法（检索了什么、怎么筛掉的）→ 主要发现（分点，带引用）→ 争议与局限 → 我的结论。
+
+老师看的不是资料堆得多，而是你有没有真的读过，有没有自己的判断。`,
         favorite: true,
         supplements: [
           {
             id: uid("sup"),
             type: "manual",
-            content: "项目里可以做一个“依据面板”：每条结论旁边都有来源片段和页码，方便学习者回看原文。",
-            createdAt: hoursAgo(31),
+            content:
+              "我的判断标准：如果这件事做错了代价很高（引用错、数据旧、结论被推翻），就值得开深度研究；如果只是想知道个大概，普通对话足够。",
+            createdAt: hoursAgo(7),
           },
         ],
         resources: [
           {
             id: uid("res"),
-            title: "Hugging Face Agents Course",
-            url: "https://huggingface.co/learn/agents-course/unit0/introduction",
-            description: "智能体与工具调用课程",
+            title: "week-01 深度研究作业提交页",
+            url: "https://d2rs-2026autumn.github.io/members/#/submit/week-01-deep-research",
+            description: "课程作业提交入口",
+          },
+          {
+            id: uid("res"),
+            title: "D2RS 2026 Autumn · members",
+            url: "https://github.com/D2RS-2026autumn/members",
+            description: "提交站源码与提交规则说明",
           },
         ],
-        createdAt: hoursAgo(96),
-        updatedAt: hoursAgo(27),
+        createdAt: hoursAgo(28),
+        updatedAt: hoursAgo(2),
         isSeed: true,
       },
       {
         id: uid("seed"),
-        title: "课程项目：做一个会解释的 AI 学习助手",
-        subject: "项目实战",
-        tags: ["课程项目", "学习助手", "MVP"],
-        body:
-          "目标：不是直接给答案，而是帮助学习者把问题拆开、找到证据、形成自己的解释。\n\nMVP 功能\n1. 导入讲义与课堂资料，自动生成结构化摘要。\n2. 根据当前笔记提出追问，而不是直接替学生写完。\n3. 为每个回答附上资料出处。\n4. 用间隔复习提醒强化记忆。\n\n本周任务：定义 3 个典型学习场景，收集 5 份真实资料，完成第一版交互草图。",
+        title: "三、把 Codex 接到 DeepSeek API（含配置）",
+        subject: "工程实践",
+        tags: ["Codex", "DeepSeek", "API", "成本"],
+        body: `一、Codex 是什么
+
+Codex 是 OpenAI 的编程 Agent：能读你的仓库、改文件、跑命令、跑测试、提 PR。它有 CLI、IDE 插件、桌面端三种形态，三者共用同一份配置 ~/.codex/config.toml。
+
+关键认知：Codex = 「Agent 外壳 + 可替换的大脑」。外壳负责工具调用、文件读写、上下文管理；大脑是模型。所以可以把大脑换成 DeepSeek。
+
+二、为什么要换
+
+· 成本：DeepSeek 每百万 token 输入 1 元起（缓存命中 0.02 元），输出 4 元起，比国际闭源模型低一个数量级。
+· 上下文：deepseek-flash 与 deepseek-v4-pro 都是 1M 上下文，能整仓库读进来。
+· 中文：中文注释、中文需求、国内文档理解明显更顺。
+· 兼容：同时提供 OpenAI 格式（/v1）与 Anthropic 格式（/anthropic），支持 Responses API、工具调用、JSON 输出、前缀续写、FIM 补全。
+· 可控：开源权重可私有化部署，数据不出内网。
+· 错峰价：北京时间工作日 9:00-12:00、14:00-18:00 为高峰价，其余时段（含周末与法定节假日）五折，长任务可以排到夜间跑。
+
+三、官方接入方式（最稳）
+
+前置条件：
+1. 已安装 Codex CLI 或 ChatGPT 桌面端，并至少运行过一次（保证 ~/.codex 目录存在）。
+2. 在 platform.deepseek.com 申请到 sk- 开头的 API Key。
+
+方式 A：一键配置脚本（推荐）
+Windows PowerShell：
+irm https://cdn.deepseek.com/api-docs/codex-deepseek-setup-en.ps1 | iex
+
+macOS / Linux：
+bash <(curl -fsSL https://cdn.deepseek.com/api-docs/codex-deepseek-setup.sh)
+
+菜单含义：1 = deepseek-flash（支持图片输入），2 = deepseek-v4-pro，9 = 恢复官方配置。
+脚本会先备份原有 config.toml，再写 models.json 和 config.toml，并保留你已有的 MCP、项目信任设置。
+
+方式 B：手动改两个文件
+
+① 创建 ~/.codex/models.json
+向 Codex 声明模型元数据：slug、上下文窗口（1048576）、推理强度档位、是否支持图片、是否支持搜索、最大输出等。字段多，建议直接用脚本生成，或从官方文档整份复制。
+
+② 编辑 ~/.codex/config.toml
+
+model = "deepseek-flash"
+model_provider = "deepseek"
+preferred_auth_method = "apikey"
+forced_login_method = "api"
+model_reasoning_effort = "high"
+suppress_unstable_features_warning = true
+model_catalog_json = "~/.codex/models.json"
+
+[features]
+standalone_web_search = true
+
+[model_providers.deepseek]
+name = "deepseek"
+base_url = "https://api.deepseek.com/"
+wire_api = "responses"
+experimental_bearer_token = "<你的 DeepSeek API Key>"
+supports_standalone_web_search = true
+
+三个容易踩的坑：
+· suppress_unstable_features_warning 必须写在第一个 [section] 之前（顶层）。
+· wire_api 必须是 "responses"，Codex 只认 Responses API。
+· Key 直接写在 config.toml 里，所以这个文件绝不能提交到 GitHub，也别放进任何仓库。
+
+四、验证与切换
+
+cd 到项目目录执行 codex，看启动信息里的模型名是不是 deepseek-flash。
+让它做一件小事验证工具调用：读一下 README、跑一次测试。
+按 Ctrl + T 可以看模型原始思考过程（仅 CLI）。
+想换回官方模型：脚本菜单第 9 项，或删掉 deepseek 相关配置。
+切到 DeepSeek 后「历史会话不见了」是正常现象：Codex 按登录方式分组存会话，恢复原配置就能看到。
+
+五、换模型后要注意什么
+
+· 工具调用是主要差异点。DeepSeek 对「tool_calls 后必须紧跟对应 tool 消息」的顺序要求更严，报错时先升级 Codex 版本，或改用官方脚本生成的 models.json。
+· 推理强度别开太满：简单任务用 low / medium，只有架构决策和疑难 bug 才值得 high。
+· 便宜不等于免费：一次跑偏的 Agent 循环可能烧掉几十万 token，任务开始前先说清「做完什么就停」。
+· 敏感代码先脱敏；企业场景走私有化部署或自己的代理网关。
+· 最实用的做法：用便宜模型跑脚手架和重复劳动，关键节点（架构评审、最终 review）再切回最强模型。
+
+六、一句话结论
+
+Codex 的价值在于「工程化的 Agent 流程」，DeepSeek 的价值在于「够用且便宜」。把两者拼起来，是用最低成本获得一个能 7×24 干活的编程助手。`,
         favorite: false,
-        supplements: [],
+        supplements: [
+          {
+            id: uid("sup"),
+            type: "manual",
+            content:
+              "我实际配置的顺序：先跑一次 `codex` 生成默认配置 → 跑官方脚本 → 用 `codex` 打开一个小项目试读文件 → 确认无误后再在正式项目上用。先小后大，出问题好回退。",
+            createdAt: hoursAgo(6),
+          },
+          {
+            id: uid("sup"),
+            type: "ai",
+            content:
+              "成本自查清单：\n1. 这个任务需要 thinking 模式吗？（关掉可省大量 output token）\n2. 上下文里有没有重复贴同一份长文件？（前缀缓存命中才便宜）\n3. 是不是在跑一个没有终止条件的循环？\n4. 夜间/周末跑会不会更便宜？",
+            createdAt: hoursAgo(5),
+          },
+        ],
         resources: [
           {
             id: uid("res"),
-            title: "Prompt Engineering Guide",
-            url: "https://www.promptingguide.ai/zh",
-            description: "提示词设计参考资料",
+            title: "DeepSeek 模型与价格",
+            url: "https://api-docs.deepseek.com/zh-cn/quick_start/pricing",
+            description: "模型能力、上下文长度、峰谷价与缓存价",
+          },
+          {
+            id: uid("res"),
+            title: "DeepSeek 接入 Codex 官方指南",
+            url: "https://api-docs.deepseek.com/zh-cn/quick_start/agent_integrations/codex/",
+            description: "一键脚本、config.toml 与 models.json 的官方写法",
+          },
+          {
+            id: uid("res"),
+            title: "OpenAI Codex 仓库",
+            url: "https://github.com/openai/codex",
+            description: "Codex CLI 源码与 Issue",
           },
         ],
-        createdAt: hoursAgo(70),
-        updatedAt: hoursAgo(45),
+        createdAt: hoursAgo(26),
+        updatedAt: hoursAgo(3),
         isSeed: true,
       },
       {
         id: uid("seed"),
-        title: "多模态模型与学习资料整理",
-        subject: "AI 基础",
-        tags: ["多模态", "学习方法"],
-        body:
-          "多模态模型能够同时处理文字、图像、音频等不同形式的信息。对学习来说，它最有价值的不是“什么都能识别”，而是让不同媒介之间建立联系。\n\n整理资料时可以遵循：\n• 先保留原始来源，避免二次加工后丢失上下文。\n• 用自己的话写下摘要，标记仍不理解的位置。\n• 把图片中的关键信息转写成文字，方便检索。\n• 每份资料至少补充一个“我知道了什么”和一个“我还想知道什么”。",
+        title: "四、为什么要在 Codex 里建「项目」，而不是每次开新对话",
+        subject: "工程实践",
+        tags: ["Codex", "项目结构", "AGENTS.md", "上下文管理"],
+        body: `一、Codex 里的「项目」到底是什么
+
+它不是一个按钮，而是一套约定：
+
+· 一个本地文件夹（通常是 git 仓库），Codex 只在这个范围内读写文件。
+· AGENTS.md：写给人、也写给 AI 的项目说明书（结构、命令、规范、禁区）。
+· 配置：模型、权限、MCP、审批策略（全局 ~/.codex/config.toml）。
+· git 历史：每一步都能回滚的存档点。
+
+启动方式就一句：cd 进目录，执行 codex。目录在哪，「项目」就在哪。
+
+二、从零建一个项目的步骤
+
+1. mkdir my-project && cd my-project
+2. git init —— 第一步就建仓库，后面才敢让 AI 改代码。
+3. 先让它「只读」：请它列出目录结构、说明每个文件的作用、指出风险，明确要求先别改文件。
+4. 写 AGENTS.md（可以让它根据刚才的分析出初稿，你再改）。
+5. 定一个小目标：先做能跑通的最小版本，再逐步加功能。
+6. 每个能用的节点 git commit，出问题直接回退。
+7. 一段任务结束，让它更新 AGENTS.md 和 README，把这轮学到的东西沉淀下来。
+
+三、AGENTS.md 该写什么
+
+· 项目一句话说明与目标用户
+· 目录结构与关键文件在哪
+· 常用命令：安装、开发、测试、构建、部署
+· 代码规范：语言版本、风格、命名、禁止引入的依赖
+· 边界：不要改哪些文件、不要自动提交、不要装全局包
+· 已知坑与历史决策（为什么当初这么设计）
+
+它相当于给 AI 的「入职手册」。写一次，之后每次会话都少解释十分钟。
+
+四、为什么要建项目，而不是每次开新对话
+
+· 省重复：新对话没有文件状态，你得重新贴结构、重新讲背景，token 全花在自我介绍上。
+· 有记忆：项目目录里的代码、AGENTS.md、测试结果本身就是上下文，比聊天记录可靠得多。
+· 可回滚：聊天里说错话没事，文件被改错才是灾难；git 让试错变便宜。
+· 可复用：脚本、测试、配置写一次，之后是资产，不是一次性对话。
+· 可协作：队友（或三个月后的你）打开仓库就能接上，不依赖某段聊天记录。
+· 成本可控：上下文从「几万 token 的聊天」变成「按需读取的几个文件」，输入 token 大幅下降。
+· 任务可拆分：同一个项目里可以开会话做不同模块，共享同一套代码和规则。
+
+五、什么时候确实该开新会话
+
+· 换任务了：从修 bug 转到写文档，旧上下文只会干扰。
+· 上下文快满、回答开始变糊、反复忘事。
+· 试错方向已经错了，在污染的历史里纠正不如重开。
+· 需要一次「干净评审」：新会话只给 diff 和需求，让它挑毛病，效果往往更好。
+
+判断标准很简单：新会话能不能靠「仓库 + 一句需求」自解释？能，就开新的；需要大量口头背景，就留在当前会话，并把这些背景补进 AGENTS.md。
+
+六、一个可以立刻养成的习惯
+
+每次会话结束前问自己一句：这次学到的东西，有没有沉淀进文件？如果没有，下次还得重讲一遍——那这次对话的价值就只停留在当下。`,
         favorite: false,
-        supplements: [],
+        supplements: [
+          {
+            id: uid("sup"),
+            type: "manual",
+            content:
+              "我的项目模板：根目录只放 README.md、AGENTS.md、.gitignore 和源码目录；文档进 docs/，脚本进 scripts/。规则是「AI 只能读 docs，只能改 src，不许碰 .env」。",
+            createdAt: hoursAgo(4),
+          },
+        ],
         resources: [
           {
             id: uid("res"),
-            title: "Hugging Face Learn",
-            url: "https://huggingface.co/learn",
-            description: "从基础到应用的开放课程",
+            title: "OpenAI Codex 文档",
+            url: "https://developers.openai.com/codex",
+            description: "CLI、IDE、云端三种形态的官方说明",
+          },
+          {
+            id: uid("res"),
+            title: "OpenAI Codex 仓库",
+            url: "https://github.com/openai/codex",
+            description: "配置项与更新日志",
           },
         ],
-        createdAt: hoursAgo(140),
-        updatedAt: hoursAgo(84),
+        createdAt: hoursAgo(24),
+        updatedAt: hoursAgo(4),
+        isSeed: true,
+      },
+      {
+        id: uid("seed"),
+        title: "五、GitHub 入门，以及怎么交 week-01 作业",
+        subject: "课程作业",
+        tags: ["GitHub", "作业提交", "Pull Request", "Markdown"],
+        body: `一、GitHub 是什么
+
+· 基于 git 的代码托管平台，也是一个巨大的公开代码库和协作社区。
+· 仓库（Repository）：一个项目，含代码、文档和完整历史。
+· 提交（Commit）：一次带说明的存档。
+· 分支（Branch）与 PR（Pull Request）：改完先提「合并请求」，别人 review 再合入。
+· Issue：任务、bug、讨论；很多课程直接拿它当提交表单。
+· Actions：仓库里的自动化流水线（测试、校验、部署）。
+· Pages：把仓库里的静态文件直接变成网站。
+
+一句话区分：git 是本地版本控制工具，GitHub 是放 git 仓库的网站。
+
+二、这门课怎么交作业（week-01-deep-research）
+
+提交链接：
+https://d2rs-2026autumn.github.io/members/#/submit/week-01-deep-research
+
+注意：它不是网盘上传，而是「Markdown + Pull Request」驱动的提交站——你提交一个 .md 文件，机器人自动校验格式，老师合并后作品自动发布到网站上。
+
+三条路径，按省事程度排：
+
+1）网页在线填写（推荐，零命令行）
+打开上面的链接 → 选择作业 → 填 GitHub 用户名、公开姓名、学号、标题和 Markdown 正文 → 页面实时检查路径与字数 → 点「在 GitHub 中继续」，路径和内容会带进 GitHub 网页编辑器 → 依次点 Commit changes、Propose changes、Create pull request。
+
+2）Issue 表单（最省事）
+打开作业对应的 Issue 表单，填完提交。机器人会校验 GitHub 用户名与 Issue 作者是否一致，自动在 submissions/<用户名>/ 生成标准 Markdown 并创建 PR，并在 Issue 里回复 PR 链接。要改内容，重新编辑同一个 Issue 即可，不用重新建 PR。
+
+3）熟悉 Git 的同学
+复制 templates/submission.md → 在 submissions/<你的GitHub用户名>/week-01-deep-research.md 新建文件 → 发起 PR。整个过程不需要 fork。
+
+三、文件必须长这样（front matter 是硬要求）
+
+---
+assignment: week-01-deep-research
+github: pxbxyw
+studentId: "2026XXXXXXXXX"
+studentName: 你的公开姓名
+title: 你的报告标题
+submittedAt: "2026-12-12T11:00:00+08:00"
+---
+正文从这里开始……
+
+字段规矩：
+· assignment 必须与作业 ID 完全一致；
+· github 必须与 PR 作者、上级目录名一致（不区分大小写）；
+· studentId 是 13 位、以 2026 开头的真实学号，一个学号只绑一个 GitHub 账号，不能在不同作业间换；
+· studentName 是网站上公开显示的名字，可用昵称；
+· submittedAt 用带时区的 ISO 8601 时间，建议 +08:00；
+· 文件路径固定为 submissions/<用户名>/<作业ID>.md，外部贡献者只能改自己目录下的 1 个文件，不能删改别人的；
+· 文件不超过 200 KB，正文不能为空，设了 maxCharacters 的作业不能超字数。
+
+四、提交之后会发生什么
+
+1. 自动校验：路径、作业 ID、身份、日期、字数、能否完成构建。
+2. AI 学习反馈（如果课程配置了）：在 PR 里留一条形成性评论，不改你的文件、也不打分。
+3. 老师人工 review 后合并，网站自动更新。
+
+所以 PR 上出现红叉时，先看提示是「路径不对」还是「用户名不一致」——九成是这两类。
+
+五、最容易踩的坑
+
+· github 写成昵称：必须是 GitHub 用户名（pxbxyw），不是显示名。
+· 学号不是 13 位、没以 2026 开头，或两个账号共用同一学号。
+· 路径多了层级，或顺手改了别人的文件（直接校验失败）。
+· 正文里贴 API Key、手机号、邮箱——仓库和网站都是公开的。
+· 只在自己仓库 commit 了，忘了提 PR。
+· 改完内容却新建了第二个 PR，导致重复提交。
+
+六、第二次作业（学习笔记项目）额外要求
+
+除了报告，还要登记「项目」：仓库名称、仓库链接 https://github.com/pxbxyw/ai-learning-notes、Pages 网址 https://pxbxyw.github.io/ai-learning-notes/。
+
+系统会检查：
+· 仓库链接必须是 https://github.com/<用户名>/<仓库名称>；
+· 访问链接必须是 https://<用户名>.github.io/<仓库名称>/；
+· 两个链接里的用户名、仓库名必须与表单字段完全一致；
+· GitHub 用户名必须与当前创建 Issue 的账号一致；
+· 仓库必须真实存在且可公开访问；
+· 特色说明 20~2000 字。
+
+换句话说：先部署好 Pages，再去登记，否则链接校验过不了。`,
+        favorite: true,
+        supplements: [
+          {
+            id: uid("sup"),
+            type: "manual",
+            content:
+              "我的检查顺序：作业 ID → 目录名 → github 字段 → 学号 → 时间格式 → 正文非空。这五项过了，PR 基本不会红。",
+            createdAt: hoursAgo(3),
+          },
+          {
+            id: uid("sup"),
+            type: "ai",
+            content:
+              "一个容易被忽略的点：提交后网站上的作品是「合并之后」才出现的，PR 阶段看不到。想预览，直接点 PR 里的 Files changed 看渲染效果。",
+            createdAt: hoursAgo(2),
+          },
+        ],
+        resources: [
+          {
+            id: uid("res"),
+            title: "week-01 深度研究作业提交页",
+            url: "https://d2rs-2026autumn.github.io/members/#/submit/week-01-deep-research",
+            description: "在线填写并提交，自动带入 GitHub 编辑器",
+          },
+          {
+            id: uid("res"),
+            title: "D2RS 2026 Autumn · members 仓库",
+            url: "https://github.com/D2RS-2026autumn/members",
+            description: "提交规则、模板与校验脚本说明",
+          },
+          {
+            id: uid("res"),
+            title: "GitHub 拉取请求文档",
+            url: "https://docs.github.com/zh/pull-requests",
+            description: "PR 的概念与操作",
+          },
+        ],
+        createdAt: hoursAgo(22),
+        updatedAt: hoursAgo(5),
+        isSeed: true,
+      },
+      {
+        id: uid("seed"),
+        title: "六、把项目部署到 GitHub Pages",
+        subject: "课程作业",
+        tags: ["GitHub Pages", "部署", "Actions", "排错"],
+        body: `一、原理
+
+GitHub Pages 把仓库里的静态文件直接当网站托管：免费、带 HTTPS、可绑自定义域名。
+
+· 纯 HTML/CSS/JS 项目（比如这个「知补 AI 笔记」）开箱即用；
+· React / Vue 这类需要构建的项目，靠 GitHub Actions 先构建再发布。
+
+二、最快路径：网页上传（不装 git）
+
+1. 登录 GitHub，右上角 + → New repository，仓库名 ai-learning-notes，选 Public，不要勾选初始化文件。
+2. 进入仓库 → Add file → Upload files，把项目所有文件拖进去。注意保持目录结构：.github、assets、js、docs、index.html 都要在正确位置。
+3. 填一句提交说明，Commit changes。
+4. Settings → Pages → Build and deployment → Source 选「GitHub Actions」（仓库里已有 .github/workflows/deploy-pages.yml，会自动跑）。
+5. 等 Actions 里的 Deploy to GitHub Pages 变成绿色，访问：
+   https://pxbxyw.github.io/ai-learning-notes/
+
+三、标准路径：git 命令行
+
+git init
+git add .
+git commit -m "feat: AI 学习笔记"
+git branch -M main
+git remote add origin https://github.com/pxbxyw/ai-learning-notes.git
+git push -u origin main
+
+然后同样去 Settings → Pages，把 Source 设为 GitHub Actions。
+
+四、这个项目的部署细节
+
+· .nojekyll：告诉 Pages 不要用 Jekyll 处理，避免下划线开头的目录被忽略。
+· .github/workflows/deploy-pages.yml：push 到 main 时自动上传并发布。
+· sw.js + manifest.webmanifest：PWA，可安装到桌面、离线打开外壳。改了文件记得提升 CACHE_NAME 版本，否则老用户会看到缓存里的旧页面。
+· 所有资源都是相对路径（./js/app.js），所以放在 /<仓库名>/ 子路径下也能正常加载。
+· 笔记数据存在浏览器 IndexedDB 里，换设备/换浏览器不会同步——定期用「导出学习数据」备份。
+
+五、常见 404 / 白屏排查
+
+1. Source 没选 GitHub Actions，或选了「Deploy from a branch」但分支、目录填错。
+2. Actions 构建失败：点进红色那次运行，看具体哪一步报错。
+3. 刚部署完要等 1~3 分钟；浏览器缓存很顽强，Ctrl+F5 强刷或开无痕窗口。
+4. 文件名大小写不一致：Windows 不敏感，Linux 敏感，JS 里路径写错最常见。
+5. 仓库是 Private：免费账号的 Pages 只能用于公开仓库。
+6. 访问了 https://pxbxyw.github.io/ 而不是 /ai-learning-notes/——用户主页和项目页是两个不同地址。
+7. 首页白屏但能打开 CSS：多半是 JS 报错，F12 看 Console 第一行。
+
+六、后续更新流程
+
+改文件 → commit → push，Actions 自动重新部署，不需要手动上传。想确认生效，看 Actions 最近一次运行的时间和提交哈希。
+
+一个提醒：仓库是公开的，API Key 绝不能写进代码、config 或提交历史里。这个应用的 Key 只存在浏览器本地，所以安全。`,
+        favorite: false,
+        supplements: [
+          {
+            id: uid("sup"),
+            type: "manual",
+            content:
+              "踩过的坑：直接拖文件夹上传时，浏览器有时会漏掉以点开头的目录（.github、.nojekyll），导致 Actions 不触发、页面被 Jekyll 处理出错。上传后一定在仓库首页确认这两个存在。",
+            createdAt: hoursAgo(2),
+          },
+        ],
+        resources: [
+          {
+            id: uid("res"),
+            title: "GitHub Pages 官方文档",
+            url: "https://docs.github.com/zh/pages",
+            description: "发布来源、自定义域名与限制",
+          },
+          {
+            id: uid("res"),
+            title: "我的笔记仓库",
+            url: "https://github.com/pxbxyw/ai-learning-notes",
+            description: "本项目的源码与部署配置",
+          },
+        ],
+        createdAt: hoursAgo(20),
+        updatedAt: hoursAgo(6),
+        isSeed: true,
+      },
+      {
+        id: uid("seed"),
+        title: "七、Skill：给 AI 装上可复用的能力包",
+        subject: "AI 使用",
+        tags: ["Skill", "Agent", "工作流", "效率"],
+        body: `一、Skill 是什么
+
+Skill 是给 AI 的「可复用能力包」：一份说明书（SKILL.md）+ 脚本 + 模板 + 参考资料。它把「你希望 AI 每次都这么做」的流程固化下来，让 AI 在遇到相关任务时自动加载。
+
+类比：不用 skill，像每次招个新人，口头教一遍；用了 skill，等于给他一本岗位手册，还配好了工具。
+
+二、它和提示词、记忆文件的区别
+
+· 提示词：一次性，说完就散。
+· 记忆文件（AGENTS.md / CLAUDE.md / 用户偏好）：常驻，但每轮都占上下文，而且会越来越长。
+· Skill：平时只加载一句 description 占位，真正用到时才把正文读进来——这就是「渐进式加载」（progressive disclosure）。所以可以装几十个 skill 而不撑爆上下文。
+
+这也解释了 skill 的写法要求：description 要写清「做什么 + 什么时候用」，因为 AI 就是靠这句话决定要不要加载它。
+
+三、标准结构
+
+my-skill/
+├── SKILL.md       必需：触发条件 + 步骤 + 边界
+├── reference.md   详细文档，按需加载
+├── examples.md    示例
+└── scripts/       可执行脚本（执行，不读进上下文）
+
+SKILL.md 开头是 front matter：
+
+---
+name: weekly-report
+description: 把本周 git 提交和笔记整理成周报。用户说「写周报」「本周总结」时使用。
+---
+
+正文写：什么时候用、按什么步骤做、输出格式、禁止事项、需要哪些工具。建议 500 行以内，细节拆到 reference.md。
+
+四、装到哪里（按工具分）
+
+· Claude Code / Claude 桌面端：个人级 ~/.claude/skills/<name>/SKILL.md；项目级 <仓库>/.claude/skills/（提交后队友共享）。
+· WorkBuddy：~/.workbuddy/skills/（用户级）或 <项目>/.workbuddy/skills/（项目级）。
+· Codex：没有独立的 skill 目录，等价物是 AGENTS.md（项目约定）＋自定义脚本；复杂能力建议写成脚本，让 Codex 调用。
+· Cursor 等：.cursor/rules 之类的机制。
+
+通用安装流程：
+1. 从 GitHub 或其他来源下载 skill 文件夹（注意要整个目录，不是一个 md 文件）。
+2. 拷进对应 skills 目录（目录名就是命令名）。
+3. 重启客户端（Claude Code 支持热更新，但重启最稳）。
+4. 用触发词验证（比如「写周报」），或直接 /skill-name 调用。
+
+五、去哪儿找
+
+· anthropics/skills：官方示例仓库，结构最规范，适合照着改。
+· awesome-claude-skills 这类聚合列表：按需挑，注意看最后更新时间。
+· 各类 SkillHub / 技能市场：装之前一定打开 SKILL.md 和 scripts/ 读一遍。
+· 最好的来源其实是你自己的重复劳动：每周的周报、实验报告、部署流程、交作业流程。
+
+六、用 vs 不用，差在哪
+
+· 一致性：不用，每次输出格式都不一样；用了，模板固定，可以直接交。
+· 省口舌：不用，每次要重述二十行要求；用了，一句话触发。
+· 省 token：不用，长提示词每轮都付费；用了，常驻的只有一句 description。
+· 可维护：流程变了改一个文件，所有会话立即生效。
+· 可共享：放进项目的 .skills 目录，队友拉下来就能用。
+· 能带工具：skill 可以附脚本，让 AI 真的去执行（生成图表、跑检查），而不只是「说」。
+· 可组合：多个 skill 可以叠加，比如「查数据」+「画图」+「写周报」。
+
+代价也说清楚：多一层维护成本；写得差的 skill 会误导模型；来源不明的 skill 可能带危险脚本。所以只装可信来源，装前读代码，涉及删除、上传、付款的脚本必须人工确认。
+
+七、今天就能写一个（最小可用版）
+
+把「课程作业提交」做成 skill：
+
+---
+name: d2rs-submit
+description: 按 D2RS 课程要求生成 week-XX 提交文件。用户说「交作业」「生成提交文件」时使用。
+---
+
+步骤：
+1. 问清作业 ID、标题、学号、公开姓名。
+2. 生成 submissions/<github用户名>/<作业ID>.md，写好 front matter。
+3. 自检：assignment 与目录一致、学号 13 位以 2026 开头、正文非空、小于 200 KB。
+4. 输出一段提交说明，提醒用户走 PR 流程，不要改别人的目录。
+
+写完这个 skill，下次交作业就是一句话的事。这就是 skill 的真正价值：把「一次性劳动」变成「可复用的资产」。`,
+        favorite: true,
+        supplements: [
+          {
+            id: uid("sup"),
+            type: "manual",
+            content:
+              "我的使用原则：一周内重复做三次以上的事，就值得写成 skill；只做一次的事，写提示词更划算。",
+            createdAt: hoursAgo(1),
+          },
+          {
+            id: uid("sup"),
+            type: "ai",
+            content:
+              "判断一个 skill 写得好不好，看三点：\ndescription 能不能让 AI 在正确的时机自动加载它？\n步骤是不是可执行的具体动作，而不是「注意质量」这类空话？\n有没有写清边界——什么情况下不该用它、哪些操作必须先确认？",
+            createdAt: hoursAgo(1),
+          },
+        ],
+        resources: [
+          {
+            id: uid("res"),
+            title: "anthropics/skills",
+            url: "https://github.com/anthropics/skills",
+            description: "官方 skill 示例仓库，结构最规范",
+          },
+          {
+            id: uid("res"),
+            title: "Claude Code Skills 文档",
+            url: "https://code.claude.com/docs/en/skills",
+            description: "目录位置、front matter 字段与加载机制",
+          },
+        ],
+        createdAt: hoursAgo(18),
+        updatedAt: hoursAgo(7),
         isSeed: true,
       },
     ];
@@ -901,9 +1473,23 @@
       state.attachments = attachments;
       state.settings = { ...DEFAULT_SETTINGS, ...(settings || {}) };
 
+      const storedSeedVersion = await NotesDB.getSetting("seedVersion", 0);
+
       if (state.notes.length === 0) {
         state.notes = createSeedNotes();
         await Promise.all(state.notes.map((note) => NotesDB.putNote(note)));
+        await NotesDB.setSetting("seedVersion", SEED_VERSION);
+      } else if (storedSeedVersion !== SEED_VERSION) {
+        // 课程版笔记上线时只替换示例笔记，用户自己写的内容保持原样。
+        const outdated = state.notes.filter((note) => note.isSeed);
+        const outdatedIds = new Set(outdated.map((note) => note.id));
+        await Promise.all(outdated.map((note) => NotesDB.deleteNote(note.id)));
+        const freshSeeds = createSeedNotes();
+        await Promise.all(freshSeeds.map((note) => NotesDB.putNote(note)));
+        state.notes = [...state.notes.filter((note) => !note.isSeed), ...freshSeeds];
+        state.attachments = state.attachments.filter((attachment) => !outdatedIds.has(attachment.noteId));
+        await NotesDB.setSetting("seedVersion", SEED_VERSION);
+        showToast("示例笔记已更新为 2026 秋季课程版。");
       }
 
       renderDashboard();
